@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s, color 0.3s;
+            padding: 20px;
+        }
+
+        body.light {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            transition: background-color 0.3s;
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin-top: 80px;
+                padding: 30px 20px;
+            }
+        }
+
+        body.dark .container {
+            background: rgba(30, 30, 46, 0.95);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.dark h1 {
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2ff7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 10px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: white;
+            font-weight: bold;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .input-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        body.dark label {
+            color: #e0e0e0;
+        }
+
+        input[type="date"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        body.dark input[type="date"] {
+            background: #2a2a3e;
+            border-color: #444;
+            color: #fff;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        body.dark button {
+            background: linear-gradient(135deg, #00d4ff 0%, #7b2ff7 100%);
+        }
+
+        .result {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .age-display {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        body.dark .age-display {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .age-display h2 {
+            font-size: 1.8em;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .age-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .age-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .age-item {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        body.dark .age-item {
+            background: rgba(0, 212, 255, 0.1);
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .age-item .number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        body.dark .age-item .number {
+            color: #00d4ff;
+        }
+
+        .age-item .label {
+            font-size: 0.9em;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .birthday-countdown {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        body.dark .birthday-countdown {
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+        }
+
+        .birthday-countdown h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        body.dark .birthday-countdown h3 {
+            color: #1a1a2e;
+        }
+
+        .countdown-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .countdown-item {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            min-width: 80px;
+        }
+
+        body.dark .countdown-item {
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .countdown-item .number {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .countdown-item .label {
+            font-size: 0.8em;
+            color: #666;
+        }
+    </style>
+</head>
+<body class="light">
+    <button class="theme-toggle" onclick="toggleTheme()">🌙 Dark Mode</button>
+    
+    <div class="container">
+        <h1>🎂 Age Calculator</h1>
+        
+        <div class="input-group">
+            <label for="dob">Enter Your Date of Birth:</label>
+            <input type="date" id="dob" max="">
+        </div>
+        
+        <button onclick="calculateAge()">Calculate Age</button>
+        
+        <div class="result" id="result">
+            <div class="age-display">
+                <h2>Your Current Age</h2>
+            </div>
+            
+            <div class="age-grid" id="ageGrid"></div>
+            
+            <div class="birthday-countdown">
+                <h3>🎉 Next Birthday In:</h3>
+                <div class="countdown-grid" id="countdownGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let updateInterval;
+        let birthDate;
+
+        // Set max date to today
+        document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle');
+            
+            if (body.classList.contains('light')) {
+                body.classList.remove('light');
+                body.classList.add('dark');
+                btn.textContent = '☀️ Light Mode';
+            } else {
+                body.classList.remove('dark');
+                body.classList.add('light');
+                btn.textContent = '🌙 Dark Mode';
+            }
+        }
+
+        function calculateAge() {
+            const dobInput = document.getElementById('dob').value;
+            
+            if (!dobInput) {
+                alert('Please enter your date of birth!');
+                return;
+            }
+            
+            birthDate = new Date(dobInput);
+            const now = new Date();
+            
+            if (birthDate > now) {
+                alert('Date of birth cannot be in the future!');
+                return;
+            }
+            
+            document.getElementById('result').style.display = 'block';
+            
+            // Clear any existing interval
+            if (updateInterval) {
+                clearInterval(updateInterval);
+            }
+            
+            // Update immediately and then every second
+            updateAgeDisplay();
+            updateInterval = setInterval(updateAgeDisplay, 1000);
+        }
+
+        function updateAgeDisplay() {
+            const now = new Date();
+            const diff = now - birthDate;
+            
+            // Calculate age components
+            const seconds = Math.floor(diff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            const weeks = Math.floor(days / 7);
+            
+            // Calculate years, months, days
+            let years = now.getFullYear() - birthDate.getFullYear();
+            let months = now.getMonth() - birthDate.getMonth();
+            let daysInMonth = now.getDate() - birthDate.getDate();
+            
+            if (daysInMonth < 0) {
+                months--;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                daysInMonth += prevMonth.getDate();
+            }
+            
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+            
+            // Display age
+            const ageGrid = document.getElementById('ageGrid');
+            ageGrid.innerHTML = `
+                <div class="age-item">
+                    <div class="number">${years}</div>
+                    <div class="label">Years</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${months}</div>
+                    <div class="label">Months</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${daysInMonth}</div>
+                    <div class="label">Days</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${weeks.toLocaleString()}</div>
+                    <div class="label">Total Weeks</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${days.toLocaleString()}</div>
+                    <div class="label">Total Days</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${hours.toLocaleString()}</div>
+                    <div class="label">Total Hours</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${minutes.toLocaleString()}</div>
+                    <div class="label">Total Minutes</div>
+                </div>
+                <div class="age-item">
+                    <div class="number">${seconds.toLocaleString()}</div>
+                    <div class="label">Total Seconds</div>
+                </div>
+            `;
+            
+            // Calculate next birthday
+            let nextBirthday = new Date(now.getFullYear(), birthDate.getMonth(), birthDate.getDate());
+            
+            if (nextBirthday < now) {
+                nextBirthday.setFullYear(now.getFullYear() + 1);
+            }
+            
+            const timeToNext = nextBirthday - now;
+            
+            const bdMonths = Math.floor(timeToNext / (1000 * 60 * 60 * 24 * 30.44));
+            const bdDays = Math.floor((timeToNext / (1000 * 60 * 60 * 24)) % 30.44);
+            const bdHours = Math.floor((timeToNext / (1000 * 60 * 60)) % 24);
+            const bdMinutes = Math.floor((timeToNext / (1000 * 60)) % 60);
+            const bdSeconds = Math.floor((timeToNext / 1000) % 60);
+            
+            const countdownGrid = document.getElementById('countdownGrid');
+            countdownGrid.innerHTML = `
+                <div class="countdown-item">
+                    <div class="number">${bdMonths}</div>
+                    <div class="label">Months</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number">${bdDays}</div>
+                    <div class="label">Days</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number">${bdHours}</div>
+                    <div class="label">Hours</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number">${bdMinutes}</div>
+                    <div class="label">Minutes</div>
+                </div>
+                <div class="countdown-item">
+                    <div class="number">${bdSeconds}</div>
+                    <div class="label">Seconds</div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
